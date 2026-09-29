@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f7fb;
+  --foreground: #132232;
+  --surface: #ffffff;
+  --line: #cad6e2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-ibm-plex-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-space-grotesk), "Segoe UI", sans-serif;
+  background-image:
+    radial-gradient(
+      circle at 10% 0%,
+      rgba(33, 125, 255, 0.18),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(25, 193, 172, 0.17),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 40% 100%,
+      rgba(255, 170, 76, 0.16),
+      transparent 40%
+    );
+  min-height: 100vh;
+}
+
+* {
+  border-color: var(--line);
+}
+
+::selection {
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+:root {
+  --font-space-grotesk: Arial, Helvetica, sans-serif;
+  --font-ibm-plex-mono: Consolas, monospace;
+}
+
+.studio {
+  max-width: 1280px;
+  margin: auto;
+  padding: 32px 24px 70px;
+  color: #153044;
+}
+.studio nav {
+  margin-bottom: 25px;
+}
+.studio header {
+  margin-bottom: 30px;
+}
+.studio h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  font-weight: 750;
+}
+.studio h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.studio h3 {
+  font-weight: 700;
+  margin: 8px 0;
+}
+.studio p {
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.studio .eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: #087b83;
+  font-weight: 700;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: start;
+}
+.studio-panel {
+  background: #fff;
+  border: 1px solid #c5d9df;
+  border-radius: 20px;
+  padding: 24px;
+  min-width: 0;
+}
+.studio label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 14px 0;
+}
+.studio input,
+.studio select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #adc3cc;
+  border-radius: 8px;
+  padding: 11px;
+  background: #fff;
+  min-width: 0;
+  color: #153044;
+}
+.studio input:focus-visible,
+.studio button:focus-visible,
+.studio select:focus-visible {
+  outline: 3px solid #08a5ad;
+  outline-offset: 2px;
+}
+.studio button {
+  border: 1px solid #769aa7;
+  background: #e7f4f4;
+  color: #153044;
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.studio button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.studio-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.studio-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.category-editor {
+  border-top: 1px solid #d7e3e7;
+  padding-top: 15px;
+  margin-top: 24px;
+}
+.studio fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.studio fieldset:disabled {
+  opacity: 0.75;
+}
+.puzzle-list {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.puzzle-list article {
+  padding: 15px;
+  border: 1px solid #d5e1e5;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.puzzle-list p {
+  font-size: 0.8rem;
+}
+.studio-error,
+.studio-warning,
+.studio-success {
+  padding: 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.studio-error {
+  color: #85252a;
+  background: #fff0f0;
+  border: 1px solid #e3afb2;
+}
+.studio-warning {
+  background: #fff7dc;
+  color: #72551a;
+}
+.studio-success {
+  color: #116147;
+  background: #e2f8ee;
+}
+.studio .danger {
+  background: #fff0f0;
+  color: #85252a;
+}
+@media (max-width: 800px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio {
+    padding: 24px 15px;
+  }
+  .studio-panel {
+    padding: 18px;
+  }
+  .studio-row {
+    grid-template-columns: 1fr;
+  }
+  .studio button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+.studio h2 {overflow-wrap:anywhere;}
