@@ -37,7 +37,7 @@ When you have finished here, take one of the TypeScript-and-Zod courses in the l
 | 2 | [02-CONCEPTS.md](02-CONCEPTS.md) - concurrency, status mapping, **glossary** | 30 min |
 | 3 | [03-WORKED-CHANGE.md](03-WORKED-CHANGE.md) - `updatePuzzle` in full, predict-then-run | 40 min |
 | 4 | [04-TESTING-AND-DEBUGGING.md](04-TESTING-AND-DEBUGGING.md) - the rollback test, three failure drills | 45 min |
-| 5 | [05-PRACTICE.md](05-PRACTICE.md) - three warm-ups, three core tasks, three stretch tasks | 1 h for the warm-ups, days for the rest |
+| 5 | [05-PRACTICE.md](05-PRACTICE.md) - four warm-ups (two need only `npm test`), three core tasks, three stretch tasks | 1 h for the warm-ups, days for the rest |
 | 6 | [06-SOLUTIONS-AND-REVIEW.md](06-SOLUTIONS-AND-REVIEW.md) - a complete worked answer, then review notes | 45 min |
 | 7 | [07-TRACE-LAB.md](07-TRACE-LAB.md) | 30 min |
 | 8 | [VERIFICATION.md](VERIFICATION.md) | 20 min |

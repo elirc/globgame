@@ -88,7 +88,7 @@ This is the step people get wrong. A `tx.puzzle.update({ where: { id }, data: { 
 
 ### 4. The read-back - `asDraft`
 
-`detail()` returns `{ ...puzzle, draft: asDraft(puzzle), state }`, so the raw column is already in the response. But the editor round-trips through `draft`, and `asDraft` builds that object field by field ([`authoring.js:27-43`](../src/lib/puzzles/authoring.js)):
+`detail()` returns `{ ...puzzle, draft: asDraft(puzzle), state }`, so the raw column is already in the response. But the editor round-trips through `draft`, and `asDraft` builds that object field by field ([`authoring.js:28-44`](../src/lib/puzzles/authoring.js)):
 
 ```js
 return {
@@ -194,3 +194,34 @@ A useful review asks for one successful trace, one stale trace, and one rollback
 **W2, the locale filter.** Two review questions. First, is `localeValue` reused, or has a second list of allowed locales appeared? Second - the one people miss - does the predicate reach the `count` query as well as the `findMany`? `listPuzzles` builds one `where` object and passes it to both inside `db.$transaction([...])`; a filter applied to only one of them produces a total that does not match the rows, and the bug only shows up once the data is big enough to paginate.
 
 **W3, the request id.** The right answer to "why hide the error text" is: the 503 branch catches *anything unrecognised*, which includes Prisma errors whose messages contain connection strings, table structure and sometimes row values. The `requestId` gives the author something to quote and the operator something to grep, without turning an error banner into an information disclosure. If the learner's answer is "because it looks unprofessional", push back.
+
+**W4, what Undo restores.** After one correct merge, one wrong merge, one hint and one undo, the state is `mistakes 0`, `moveCount 0`, `hintsUsed 1`, and a 16-tile board. The wrong merge pushed no snapshot, so `undo` pops the snapshot taken *before the correct merge*. That snapshot holds `mistakes: 0`, so the wrong merge's mistake disappears together with the good merge. Hints are not in `makeUndoSnapshot` (`engine.js:45-55`), so they stay spent. A passing test:
+
+```js
+test("undo after a wrong merge also erases the mistake; hints are never refunded", () => {
+  let state = initial();
+  const a = state.board[0],
+    b = state.board.find((t) => t.id !== a.id && t.groupToken === a.groupToken);
+  state = applyMerge(state, a.id, b.id);
+  const x = state.board[0],
+    y = state.board.find((t) => t.level === x.level && t.groupToken !== x.groupToken);
+  state = applyMerge(state, x.id, y.id);
+  state = consumeHint(state);
+  state = undo(state);
+  assert.equal(state.mistakes, 0);
+  assert.equal(state.moveCount, 0);
+  assert.equal(state.board.length, 16);
+  assert.equal(state.hintsUsed, 1);
+});
+```
+
+Feature or bug? If `mistakes` is meant to feed a score or a share text, this is a bug: a player can erase any mistake by undoing their previous good merge and redoing it. The minimal fix records a snapshot on a wrong merge too, or stops restoring `mistakes` in `undo`. Either way, write the rule down first. The good review answer is the product question, not the patch.
+
+## Senior review notes (verified against current source)
+
+These are not exercises. They are things a reviewer with more context would raise about the code as it stands.
+
+- **A programming bug is reported as an outage.** `handle` (`src/lib/http.js:74-90`) maps every error that is neither an `InputError` nor Prisma `P2002`/`P2003` to 503 "The puzzle store is unavailable". A `TypeError` from a typo in `authoring.js` therefore tells the author to check the database. The log line records only `requestId` and `status`, so the operator cannot tell either. A senior fix keeps the safe response but logs `error.name` (not the message) and separates "Prisma said the connection failed" from "our code threw".
+- **The `P2002` message assumes which constraint fired.** Every unique violation is reported as "A puzzle already occupies this locale, size and date." `PuzzleGroup` also has `@@unique([puzzleId, level, groupIndex])`. Today that cannot fire, because `draftGroups` generates indices 0–3 under one root, but the first larger-format change (core task 3) could make it fire with a misleading message. Prisma reports the constraint fields in `error.meta.target`. Branching on them costs one line.
+- **The result-history guard protects a table nothing writes.** `git grep -n "gameResult" src` finds only the `count` in `deletePuzzle`. No route records a `GameResult`, so "drafts with results cannot be deleted" is exercised only by `tests/database.test.js:186`. The guard is still right to have. The database is the backstop: `GameResult.puzzle` uses `onDelete: NoAction`, so a result inserted between the `count` and the `deleteMany` makes the delete fail with `P2003`, which `handle` maps to 409. That pairing, an application check for a good message plus a constraint for the race, is the pattern to copy.
+- **Sequential and concurrent conflicts say different things.** A stale save that arrives after the winner committed fails in `current()` with "Puzzle changed. Keep your draft…". Two saves racing from the same version both pass `current()`; the loser then waits on the winner's row lock and fails at `changed.count !== 1` with "Puzzle changed while saving.". Both are 409. A UI that matches on message text instead of status will treat them differently.

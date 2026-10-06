@@ -1,6 +1,8 @@
 # Verification scope and limitations
 
-The application changes are prepared in an isolated copy and delivered through an explicit list of changed files after validation. The central implementation report records the final executed results. This document explains what each check establishes and the assumptions that remain. Reproduce the model suite with `npm test`, the database suite with `npm run test:database`, and the complete production/browser workflow with `npm run verify`.
+> **Status note (2026-10-06):** `npm test` (that is, `node --test tests/model.test.js`) was re-run on a fresh clone under Node 22.16 and passed 34 of 34 in about one second, with no `npm ci`. The model suite imports only repository files and `node:` built-ins. The database and Chromium suites were not re-run. The "Executed result" section below records the original session.
+
+This document explains what each check establishes and the assumptions that remain. Reproduce the model suite with `npm test`, the database suite with `npm run test:database`, and the complete production/browser workflow with `npm run verify`.
 
 The model tests cover draft normalization, invalid dates and locales, member uniqueness, repeated query parameters, hierarchical payload validation, deterministic shuffling, complete merge sequences, undo, hints, saved-board validation, damaged raw storage, serialized competing writers, quota rejection, reset generations, bearer-token checks, request size limits, and error mapping. They execute the real pure modules and injected storage adapters without requiring a personal browser profile.
 

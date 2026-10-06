@@ -1,5 +1,7 @@
 # Globs Plan v2 (Reviewed + Execution-Ready)
 
+> **Status note (2026-10-06):** historical planning document, kept as written. Three places differ from the current code. (1) `GET /api/puzzles/daily` no longer falls back to a local puzzle when the database fails. It returns an error, and the sample is served only when `GLOBS_DEMO_MODE=true` (`src/lib/puzzles/resolveDailyPuzzle.js`). (2) The reducer has an `ACCEPT` action not listed below. `GameClient.js` uses it to adopt a state only after local storage accepts the write. (3) The authoring studio, versioned CRUD, and the `PuzzleAudit` table were built instead of the phases listed at the end. Results submission, server-side merging, and auth have not been built. Read the root README and `astraupskill/` for the implemented scope.
+
 ## What was strong in the original plan
 - Core puzzle loop and merge rules are clearly defined.
 - Data model captures hierarchy (`Puzzle` -> `PuzzleGroup`) and growth path.
